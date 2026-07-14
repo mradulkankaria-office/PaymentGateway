@@ -1,0 +1,30 @@
+# Local/dev orchestration: builds and runs both services from the one Dockerfile,
+# selecting which binary via the BIN build-arg. `docker compose up --build`.
+services:
+  # Backend REST service — owns DB access, providers and SSE.
+  bmspg-service:
+    build:
+      context: .                       # build context is this `rust/` folder
+      args:
+        BIN: bmspg-service             # tells the Dockerfile which binary to compile
+    env_file: .env                     # inject DB_* and other secrets from the local .env
+    ports:
+      - "13601:13601"                  # host:container — expose the service port
+    restart: always                    # auto-restart on crash (matches the legacy setup)
+
+  # Public GraphQL gateway — forwards to the service over the compose network.
+  bmspg-gateway:
+    build:
+      context: .
+      args:
+        BIN: bmspg-gateway
+    env_file: .env
+    environment:
+      # Override the backend URL to use the compose service name as the hostname
+      # (Docker's internal DNS resolves `bmspg-service` to that container).
+      BMSPG_SERVICE_URL: http://bmspg-service:13601
+    depends_on:
+      - bmspg-service                  # start the backend first (ordering only, not readiness)
+    ports:
+      - "13600:13600"
+    restart: always

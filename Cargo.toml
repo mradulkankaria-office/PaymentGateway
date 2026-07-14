@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = ["crates/common", "crates/service", "crates/gateway"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "ISC"
+authors = ["Reliablesoft"]
+
+# Centralised dependency versions so every crate stays in lock-step.
+# Each member crate refers to these with `foo = { workspace = true }`, which means
+# the version/features are defined ONCE here — no drift between gateway/service/common.
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }        # async runtime (executor, timers, net, signals); "full" pulls in everything
+axum = "0.7"                                           # HTTP web framework built on tokio/hyper/tower
+tower = "0.5"                                          # generic middleware/service abstractions axum builds on
+tower-http = { version = "0.6", features = ["cors", "trace"] }  # ready-made HTTP middleware (CORS, request tracing)
+tracing = "0.1"                                        # structured, async-aware logging/instrumentation facade
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }  # log output backend: JSON formatting + RUST_LOG filtering
+serde = { version = "1", features = ["derive"] }       # (de)serialization framework; "derive" enables #[derive(Serialize/Deserialize)]
+serde_json = "1"                                       # JSON support for serde
+thiserror = "2"                                        # derive macro for ergonomic custom error enums (library-style errors)
+anyhow = "1"                                           # boxed catch-all error type for application code (`anyhow::Result`)
+dotenvy = "0.15"                                       # loads a local `.env` file into the process environment at startup
+uuid = { version = "1", features = ["v4"] }            # UUIDs; "v4" = random ids, used for correlation ids
+chrono = { version = "0.4", features = ["serde"] }     # date/time types; "serde" lets them (de)serialize
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }  # HTTP client; rustls (pure-Rust TLS) avoids an OpenSSL system dep
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "macros"] }  # async SQL; macros enables #[derive(FromRow)]
+metrics = "0.23"                                       # metrics facade (the counter!/histogram! macros)
+metrics-exporter-prometheus = "0.15"                   # renders recorded metrics in Prometheus text format for /metrics
+async-graphql = "7"                                    # GraphQL server (schema, resolvers, GraphiQL)
+async-graphql-axum = "7"                               # glue that lets async-graphql handle axum requests/responses
+futures = "0.3"                                        # Stream/Future combinators (e.g. `.map` on the SSE stream)
+tokio-stream = { version = "0.1", features = ["sync"] }  # adapters turning tokio channels into Streams; "sync" = BroadcastStream
+
+# Smaller, faster release binaries for container images.
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+codegen-units = 1

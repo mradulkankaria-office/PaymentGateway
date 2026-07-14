@@ -1,0 +1,6 @@
+# Pins the Rust toolchain for this workspace. `rustup` reads this file and
+# auto-installs/selects the matching toolchain when you run any cargo command
+# here, so every developer and CI builds with the same compiler.
+[toolchain]
+channel = "stable"                      # use the current stable Rust release (not beta/nightly)
+components = ["rustfmt", "clippy"]      # also install the formatter (cargo fmt) and linter (cargo clippy)
