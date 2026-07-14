@@ -1,0 +1,28 @@
+[package]
+name = "bmspg-common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }
+axum = { workspace = true }
+tower-http = { workspace = true }
+sqlx = { workspace = true }
+metrics = { workspace = true }
+metrics-exporter-prometheus = { workspace = true }
+
+# Crypto — pure-Rust RustCrypto stack (no OpenSSL system dependency)
+aes = "0.8"
+cbc = { version = "0.1", features = ["std"] }
+ecb = { version = "0.1", features = ["std"] }
+md-5 = "0.10"
+hex = "0.4"
+serde_json = { workspace = true }
+chrono = { workspace = true }

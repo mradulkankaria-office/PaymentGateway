@@ -1,0 +1,29 @@
+[package]
+name = "bmspg-gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "bmspg-gateway"
+path = "src/main.rs"
+
+[dependencies]
+bmspg-common = { path = "../common" }
+
+tokio = { workspace = true }
+axum = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+reqwest = { workspace = true }
+dotenvy = { workspace = true }
+anyhow = { workspace = true }
+async-graphql = { workspace = true }
+async-graphql-axum = { workspace = true }
+chrono = { workspace = true }           # moment-timezone equivalent (QR expiry timestamps)
+qrcode = "0.14"                         # UPI QR generation (QRCode.toDataURL)
+image = "0.25"                          # PNG encoding for the QR data URL
+base64 = "0.22"                         # data: URL base64 encoding
